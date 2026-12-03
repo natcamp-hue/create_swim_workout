@@ -21,7 +21,7 @@ def page_title(text: str):
     """Creates a large navy heading for each page."""
     heading = Header(text)
     change_color(heading, "#12304A")
-    change_text_size(heading, "32px")
+    change_text_size(heading, "36px")
     change_padding(heading, "12px")
     change_margin(heading, "8px")
     return heading
@@ -31,7 +31,7 @@ def section_title(text: str):
     """Creates an ocean-blue heading for page sections."""
     heading = Header(text, 2)
     change_color(heading, "#168AAD")
-    change_text_size(heading, "24px")
+    change_text_size(heading, "27px")
     change_padding(heading, "8px")
     return heading
 
@@ -40,7 +40,7 @@ def card_title(text: str):
     """Creates a smaller blue heading for individual workout listings."""
     heading = Header(text, 3)
     change_color(heading, "#168AAD")
-    change_text_size(heading, "19px")
+    change_text_size(heading, "22px")
     change_padding(heading, "5px")
     return heading
 
@@ -51,6 +51,7 @@ def style_button(button):
     change_color(button, "#FFFFFF")
     change_padding(button, "11px")
     change_margin(button, "7px")
+    change_text_size(button, "18px")
     return button
 
 
@@ -60,11 +61,27 @@ def swim_button(text: str, destination: str):
 
 
 def intro_text(text: str):
-    """Styles short introductory text beneath a page heading."""
+    """Styles introductory and regular page text for easier reading."""
     styled_text = change_color(text, "#496575")
-    styled_text = change_text_size(styled_text, "17px")
+    styled_text = change_text_size(styled_text, "19px")
+    styled_text = change_padding(styled_text, "6px")
+    return styled_text
+
+
+def body_text(text: str):
+    """Creates consistently sized, readable text for page details."""
+    styled_text = change_color(text, "#496575")
+    styled_text = change_text_size(styled_text, "18px")
     styled_text = change_padding(styled_text, "5px")
     return styled_text
+
+
+def workout_list(items: list[str]):
+    """Displays workout instructions in a larger, easier-to-read font."""
+    styled_list = BulletedList(items)
+    styled_list = change_text_size(styled_list, "18px")
+    styled_list = change_color(styled_list, "#496575")
+    return styled_list
 
 
 @dataclass
@@ -355,6 +372,42 @@ def create_workout_library() -> list[SwimSet]:
              "4 x 50 easy freestyle"],
             ["100 easy choice"],
             900
+        ),
+
+        # Longer workouts give swimmers more distance options.
+        SwimSet(
+            "Intermediate Long Distance",
+            "Intermediate",
+            "Endurance",
+            ["400 freestyle", "4 x 50 kick"],
+            ["6 x 200 freestyle",
+             "4 x 100 pull",
+             "4 x 100 freestyle"],
+            ["400 easy choice"],
+            3000
+        ),
+
+        SwimSet(
+            "Advanced 4000-Yard Endurance",
+            "Advanced",
+            "Endurance",
+            ["600 freestyle", "4 x 100 kick"],
+            ["6 x 300 freestyle",
+             "4 x 200 pull",
+             "4 x 50 build"],
+            ["200 easy choice"],
+            4000
+        ),
+
+        SwimSet(
+            "Advanced Long Pace Training",
+            "Advanced",
+            "Pace Training",
+            ["500 freestyle", "4 x 100 kick"],
+            ["8 x 200 at goal pace",
+             "4 x 100 holding consistent splits"],
+            ["300 easy choice"],
+            3200
         )
     ]
 
@@ -429,8 +482,8 @@ def index(state: State) -> Page:
 
         intro_text("Stop spending time planning your workouts."),
 
-        "Choose your skill level, training focus, and "
-        "distance goal to find a workout.",
+        body_text("Choose your skill level, training focus, and "
+                  "distance goal to find a workout."),
 
         "\n",
 
@@ -486,7 +539,7 @@ def workout_generator(state: State) -> Page:
 
         section_title("3. Enter Your Distance Goal"),
 
-        "Enter your desired distance in yards:",
+        body_text("Enter your desired distance in yards (1–4,000):"),
 
         TextBox("distance_goal", state.distance_goal),
 
@@ -526,7 +579,14 @@ def generate_workout(
     if distance_goal <= 0:
         return Page(state, [
             page_title("INVALID DISTANCE"),
-            "Please enter a distance greater than zero.",
+            body_text("Please enter a distance greater than zero."),
+            swim_button("Try Again", "workout_generator")
+        ])
+
+    if distance_goal > 4000:
+        return Page(state, [
+            page_title("DISTANCE TOO HIGH"),
+            body_text("Please enter a distance between 1 and 4,000 yards."),
             swim_button("Try Again", "workout_generator")
         ])
 
@@ -537,7 +597,7 @@ def generate_workout(
     if state.current_workout is None:
         return Page(state, [
             page_title("NO WORKOUT FOUND"),
-            "We couldn't find a matching workout.",
+            body_text("We couldn't find a matching workout."),
             swim_button("Try Again", "workout_generator")
         ])
 
@@ -560,7 +620,7 @@ def view_workout(state: State) -> Page:
     if state.current_workout is None:
         return Page(state, [
             page_title("NO WORKOUT YET"),
-            "Generate a workout to see it here.",
+            body_text("Generate a workout to see it here."),
             swim_button("Workout Generator", "workout_generator")
         ])
 
@@ -571,29 +631,31 @@ def view_workout(state: State) -> Page:
 
         section_title(workout.name),
 
-        "Skill Level: " + workout.skill_level,
+        body_text("Skill Level: " + workout.skill_level),
 
-        "Workout Focus: " + workout.workout_focus,
+        body_text("Workout Focus: " + workout.workout_focus),
 
-        "Requested Distance: " + str(state.distance_goal)
-        + " yards",
+        body_text("Requested Distance: " + str(state.distance_goal)
+                  + " yards"),
 
-        "Workout Distance: " + str(workout.total_distance)
-        + " yards",
+        body_text("Workout Distance: " + str(workout.total_distance)
+                  + " yards"),
+        body_text("SwimSet selects the closest available workout "
+                  "for your skill level and focus."),
 
         HorizontalRule(),
 
         section_title("Warmup"),
 
-        BulletedList(workout.warmup),
+        workout_list(workout.warmup),
 
         section_title("Main Set"),
 
-        BulletedList(workout.main_set),
+        workout_list(workout.main_set),
 
         section_title("Cooldown"),
 
-        BulletedList(workout.cooldown),
+        workout_list(workout.cooldown),
 
         HorizontalRule(),
 
@@ -633,16 +695,16 @@ def workout_library(state: State) -> Page:
         content.append(card_title(workout.name))
 
         content.append(
-            "Skill Level: " + workout.skill_level
+            body_text("Skill Level: " + workout.skill_level)
         )
 
         content.append(
-            "Focus: " + workout.workout_focus
+            body_text("Focus: " + workout.workout_focus)
         )
 
         content.append(
-            "Distance: " + str(workout.total_distance)
-            + " yards"
+            body_text("Distance: " + str(workout.total_distance)
+                      + " yards")
         )
 
         content.append(
@@ -691,26 +753,26 @@ def view_library_set(
     return Page(state, [
         page_title(workout.name),
 
-        "Skill Level: " + workout.skill_level,
+        body_text("Skill Level: " + workout.skill_level),
 
-        "Focus: " + workout.workout_focus,
+        body_text("Focus: " + workout.workout_focus),
 
-        "Total Distance: " + str(workout.total_distance)
-        + " yards",
+        body_text("Total Distance: " + str(workout.total_distance)
+                  + " yards"),
 
         HorizontalRule(),
 
         section_title("Warmup"),
 
-        BulletedList(workout.warmup),
+        workout_list(workout.warmup),
 
         section_title("Main Set"),
 
-        BulletedList(workout.main_set),
+        workout_list(workout.main_set),
 
         section_title("Cooldown"),
 
-        BulletedList(workout.cooldown),
+        workout_list(workout.cooldown),
 
         swim_button("Return to Library", "workout_library"),
 
@@ -742,7 +804,7 @@ def favorites(state: State) -> Page:
     # Check whether the user has saved any workouts.
     if len(state.favorite_workouts) == 0:
 
-        content.append("You haven't saved any workouts yet.")
+        content.append(body_text("You haven't saved any workouts yet."))
 
     else:
 
@@ -752,16 +814,16 @@ def favorites(state: State) -> Page:
             content.append(card_title(workout.name))
 
             content.append(
-                "Focus: " + workout.workout_focus
+                body_text("Focus: " + workout.workout_focus)
             )
 
             content.append(
-                "Distance: " + str(workout.total_distance)
-                + " yards"
+                body_text("Distance: " + str(workout.total_distance)
+                          + " yards")
             )
 
             content.append(
-                BulletedList(workout.main_set)
+                workout_list(workout.main_set)
             )
 
             content.append(HorizontalRule())
@@ -805,7 +867,7 @@ def save_favorite(state: State) -> Page:
     return Page(state, [
         page_title("FAVORITES UPDATED"),
 
-        "Your workout has been saved!",
+        body_text("Your workout has been saved!"),
 
         swim_button("View Favorites", "favorites"),
 
@@ -829,27 +891,27 @@ def about(state: State) -> Page:
     return Page(state, [
         page_title("ABOUT SWIMSET"),
 
-        "SwimSet was created to make planning swimming "
-        "workouts easier.",
+        body_text("SwimSet was created to make planning swimming "
+                  "workouts easier."),
 
         HorizontalRule(),
 
         section_title("How It Works"),
 
-        "1. Select your swimming skill level.",
+        body_text("1. Select your swimming skill level."),
 
-        "2. Choose a workout focus.",
+        body_text("2. Choose a workout focus."),
 
-        "3. Enter your desired workout distance.",
+        body_text("3. Enter your desired workout distance."),
 
-        "4. SwimSet searches its workout library.",
+        body_text("4. SwimSet searches its workout library."),
 
-        "5. A matching workout is displayed.",
+        body_text("5. A matching workout is displayed."),
 
         HorizontalRule(),
 
-        "The goal is to help swimmers spend less time "
-        "planning workouts and more time swimming!",
+        body_text("The goal is to help swimmers spend less time "
+                  "planning workouts and more time swimming!"),
 
         swim_button("Back Home", "index")
     ])
@@ -881,6 +943,25 @@ def test_find_workout():
     assert workout.workout_focus == "Endurance"
 
 
+def test_long_distance_workout():
+    """
+    Tests whether a 4,000-yard goal selects the new long workout.
+    """
+    test_state = State(
+        "Advanced",
+        "Endurance",
+        4000,
+        None,
+        [],
+        create_workout_library()
+    )
+
+    workout = find_workout(test_state)
+
+    assert workout is not None
+    assert workout.total_distance == 4000
+
+
 def test_save_favorite():
     """
     Tests whether a generated workout can be added
@@ -905,6 +986,7 @@ def test_save_favorite():
 
 # Run tests before starting the website.
 test_find_workout()
+test_long_distance_workout()
 test_save_favorite()
 
 
@@ -924,5 +1006,4 @@ start_server(
     ),
     site_title="SwimSet"
 )
-
 
